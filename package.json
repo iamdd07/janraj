@@ -1,0 +1,12 @@
+{
+  "name": "janraj",
+  "version": "1.0.0",
+  "description": "JanRaj - Kaam Sabka, Saath Sabka | Hyperlocal unorganised sector work marketplace",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/build-static.js",
+    "test": "node --test test/app.test.js"
+  }
+}

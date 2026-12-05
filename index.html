@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JanRaj — Kaam Sabka • Saath Sabka</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23160c38'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23ec4899' font-family='sans-serif'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+    <div class="ambient-orb orb-1" aria-hidden="true"></div>
+    <div class="ambient-orb orb-2" aria-hidden="true"></div>
+    <!-- ==================== 1. SPLASH SCREEN ==================== -->
+    <section id="screen-splash" class="screen active splash-screen">
+      <div class="splash-glow"></div>
+      <div class="splash-content">
+        <div class="logo-emblem">
+          <span class="crown">👑</span>
+          <span class="logo-j">J</span>
+          <span class="orbit-ring"></span>
+        </div>
+        <h1 class="brand-wordmark">Jan<span>Raj</span></h1>
+        <p class="brand-tagline">Kaam Sabka • Saath Sabka</p>
+        <p class="brand-sub">Connect • Work • Grow</p>
+
+        <form class="splash-actions" onsubmit="app.enterApp(event)">
+          <input type="text" id="entry-name" aria-label="Your Name" class="glass-input" placeholder="Enter your name (e.g. Dharun)" value="Dharun" required style="text-align:center;" />
+          <button type="submit" class="btn-gradient-pink full-width" style="margin-top:4px;">Get Started →</button>
+          <p class="splash-note">Hyperlocal Work Marketplace • 200m – 5km Radius</p>
+          <div class="legal-links">
+            <button type="button" class="link-btn" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
+            <span>•</span>
+            <button type="button" class="link-btn" onclick="app.openLegalModal('terms')">Terms of Service</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="skyline-art" aria-hidden="true">
+        <svg viewBox="0 0 400 110" preserveAspectRatio="none">
+          <path
+            d="M0,110 L0,82 L22,82 L22,60 L35,48 L48,60 L48,82 L65,82 L65,52 L82,52 L82,82 L105,82 L105,40 L120,25 L135,40 L135,82 L160,82 L160,65 L210,65 L210,45 L220,30 L230,45 L230,65 L255,65 L255,82 L285,82 L285,50 L310,32 L335,50 L335,82 L365,82 L365,58 L385,58 L385,82 L400,82 L400,110 Z"
+            fill="url(#skyGrad)" opacity="0.55" />
+          <path d="M0,104 Q100,84 200,98 T400,90" fill="none" stroke="#ff2ea6" stroke-width="2.5" opacity="0.8" />
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="50%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen">
+      <header class="top-header">
+        <button class="icon-btn" onclick="app.navigate('profile')" title="Menu">☰</button>
+        <button class="role-switch-pill" id="role-switch-btn" onclick="app.toggleRole()" title="Switch Role to Test">
+          👤 <span id="active-role-label">Customer</span> ⇄
+        </button>
+        <button class="icon-btn notif-btn" onclick="app.openNotifications()" title="Notifications">
+          🔔<span class="badge-dot hidden" id="notif-count">0</span>
+        </button>
+      </header>
+
+      <div class="scroll-body">
+        <div class="greeting-block">
+          <h2>Hello, <span id="home-user-name">Dharun</span>!</h2>
+          <p id="home-role-subtitle">Post a task or switch to Work Taker mode to earn nearby.</p>
+          <div class="location-pill-row">
+            <button class="location-pill" onclick="app.detectGPS()" title="Detect Live GPS">
+              📍 <span id="current-location">Patna, Bihar</span> 🛰️
+            </button>
+            <button class="radius-pill" onclick="app.cycleRadius()">
+              🎯 Within <span id="current-radius">500 m</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Modes Switcher at Home -->
+        <div class="mode-switcher-card">
+          <button class="mode-btn active" id="mode-btn-customer" onclick="app.setRole('customer')">
+            <span class="mode-ico">🧑‍💼</span>
+            <div>
+              <strong>Work Giver</strong>
+              <small>Post & Approve</small>
+            </div>
+          </button>
+          <button class="mode-btn" id="mode-btn-worker" onclick="app.setRole('worker')">
+            <span class="mode-ico">🛠️</span>
+            <div>
+              <strong>Work Taker</strong>
+              <small id="worker-kyc-sub">Earn Nearby</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="hero-action-grid">
+          <button class="action-tile tile-pink" onclick="app.navigate('add-work')">
+            <div class="tile-circle">+</div>
+            <h3>Add Work</h3>
+            <p>Post your task in seconds</p>
+          </button>
+          <button class="action-tile tile-blue" onclick="app.navigate('available-works')">
+            <div class="tile-circle">✓</div>
+            <h3>Accept Work</h3>
+            <p>Earn nearby</p>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h3><span class="dot-pink">●</span> Recently Uploaded Works</h3>
+          <button class="link-btn" onclick="app.navigate('available-works', 'latest')">See All ›</button>
+        </div>
+        <div id="home-recent-list" class="work-list"></div>
+
+        <div class="section-head">
+          <h3><span class="dot-cyan">📍</span> Near By Works</h3>
+          <button class="link-btn" onclick="app.navigate('available-works', 'nearby')">See All ›</button>
+        </div>
+        <div id="home-nearby-list" class="work-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ADD WORK SCREEN ==================== -->
+    <section id="screen-add-work" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>Add Work</h2>
+        <span class="header-spacer"></span>
+      </header>
+
+      <div class="scroll-body">
+        <div class="stepper">
+          <span class="step-dot active"></span>
+          <span class="step-line active"></span>
+          <span class="step-dot active"></span>
+          <span class="step-line"></span>
+          <span class="step-dot"></span>
+        </div>
+
+        <form id="add-work-form" onsubmit="app.submitWork(event)">
+          <h3 class="form-title">What work do you need?</h3>
+          <p class="form-sub">Describe your requirement clearly...</p>
+
+          <div class="category-chips" id="category-chips">
+            <button type="button" class="chip active" data-cat="Household">🏠 Household</button>
+            <button type="button" class="chip" data-cat="Student">📚 Student</button>
+            <button type="button" class="chip" data-cat="Agriculture">🌾 Farm / Off-Season</button>
+            <button type="button" class="chip" data-cat="Shifting">📦 Shifting / Errand</button>
+          </div>
+
+          <input type="text" id="work-title" aria-label="Work Title" class="glass-input"
+            placeholder="Title (e.g., Home Cleaning, Assignment Proofreading)" required />
+          <textarea id="work-desc" aria-label="Work Description" class="glass-textarea" rows="3"
+            placeholder="e.g. Need help to clean 2 BHK home, or proofread 10-page college report..."
+            required></textarea>
+
+          <label class="field-label" for="work-budget">Budget (₹)</label>
+          <div class="budget-input-wrap">
+            <span class="rupee-prefix">₹</span>
+            <input type="number" id="work-budget" min="50" max="50000" value="500" required
+              oninput="app.updateCommissionPreview()" />
+          </div>
+          <div class="budget-presets">
+            <button type="button" class="preset-btn" onclick="app.setBudget(200)">200</button>
+            <button type="button" class="preset-btn active" onclick="app.setBudget(500)">500</button>
+            <button type="button" class="preset-btn" onclick="app.setBudget(1000)">1000</button>
+            <button type="button" class="preset-btn" onclick="app.setBudget(2000)">2000</button>
+          </div>
+
+          <div class="commission-preview" id="commission-preview">
+            <span>Worker gets: <strong id="preview-worker">₹450</strong></span>
+            <span>JanRaj 10% fee: <strong id="preview-fee">₹50</strong></span>
+          </div>
+
+          <label class="field-label" for="work-location">Location & Radius</label>
+          <div class="location-input-row">
+            <button type="button" class="gps-btn" onclick="app.detectGPS(true)" title="Use Live GPS">📍</button>
+            <input type="text" id="work-location" value="Patna, Bihar (Current Location)" required />
+            <select id="work-radius" aria-label="Search Radius" class="radius-select">
+              <option value="200">200 m</option>
+              <option value="500" selected>500 m</option>
+              <option value="1000">1 km</option>
+              <option value="5000">5 km</option>
+            </select>
+          </div>
+          <div id="add-gps-status" class="gps-status">Tap 📍 to use live Google Maps GPS coordinates</div>
+
+          <label class="field-label" for="work-time">Time Required</label>
+          <select id="work-time" class="glass-select">
+            <option value="30 mins">30 mins</option>
+            <option value="1-2 hours" selected>1-2 hours</option>
+            <option value="3-4 hours">3-4 hours</option>
+            <option value="Half Day">Half Day</option>
+            <option value="Full Day">Full Day</option>
+          </select>
+
+          <button type="submit" class="btn-gradient-pink full-width">Post Work →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WORK POSTED! SCREEN ==================== -->
+    <section id="screen-posted" class="screen posted-screen">
+      <div class="posted-center">
+        <div class="success-ring">✓</div>
+        <h2>Work Posted!</h2>
+        <p>Your work is now visible to nearby eligible workers.</p>
+
+        <div class="posted-summary-card">
+          <div class="posted-badge">📍 Within <span id="posted-radius">500 m</span></div>
+          <p id="posted-summary-text">People nearby can now see and accept your work.</p>
+          <div class="posted-match-note">✨ Smart Criteria Matching active — top nearby workers notified!</div>
+        </div>
+
+        <button class="btn-gradient-pink full-width" onclick="app.navigate('home')">Go to Home</button>
+        <button class="btn-outline full-width" onclick="app.navigate('my-works', 'posted')">View in My Works</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. AVAILABLE WORKS SCREEN ==================== -->
+    <section id="screen-available-works" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>Available Works</h2>
+        <button class="icon-btn" onclick="app.cycleRadius()" title="Change Radius">🎚️</button>
+      </header>
+
+      <div class="scroll-body">
+        <div class="seg-tabs" id="available-tabs">
+          <button class="seg-tab active" data-tab="nearby" onclick="app.setAvailableTab('nearby')">Nearby</button>
+          <button class="seg-tab" data-tab="latest" onclick="app.setAvailableTab('latest')">Latest</button>
+          <button class="seg-tab" data-tab="popular" onclick="app.setAvailableTab('popular')">Best Match</button>
+        </div>
+
+        <div class="filter-info-bar">
+          <span>Showing tasks within <strong id="avail-radius-label">500 m</strong></span>
+          <span id="avail-count">0 tasks</span>
+        </div>
+
+        <div id="available-works-list" class="work-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. WORK DETAILS SCREEN ==================== -->
+    <section id="screen-work-details" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.goBack()">←</button>
+        <h2>Work Details</h2>
+        <button class="icon-btn" onclick="app.shareWork()" title="Share">🔗</button>
+      </header>
+
+      <div class="scroll-body" id="work-details-body"></div>
+    </section>
+
+    <!-- ==================== 7. MY WORKS SCREEN ==================== -->
+    <section id="screen-my-works" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>My Works</h2>
+        <span class="header-spacer"></span>
+      </header>
+
+      <div class="scroll-body">
+        <div class="seg-tabs" id="myworks-tabs">
+          <button class="seg-tab active" data-tab="posted" onclick="app.setMyWorksTab('posted')">Posted</button>
+          <button class="seg-tab" data-tab="accepted" onclick="app.setMyWorksTab('accepted')">Accepted</button>
+          <button class="seg-tab" data-tab="completed" onclick="app.setMyWorksTab('completed')">Completed</button>
+        </div>
+
+        <div id="my-works-list" class="work-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. NEARBY RADAR / GOOGLE MAPS VIEW ==================== -->
+    <section id="screen-radar" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>Nearby Map & Radar</h2>
+        <button class="icon-btn" onclick="app.detectGPS()" title="Use Live GPS">🛰️</button>
+      </header>
+
+      <div class="scroll-body">
+        <div class="seg-tabs" style="grid-template-columns: 1fr 1fr;">
+          <button class="seg-tab active" id="tab-gmap" onclick="app.setMapMode('gmap')">🗺️ Google Maps</button>
+          <button class="seg-tab" id="tab-radar" onclick="app.setMapMode('radar')">🎯 Radar</button>
+        </div>
+
+        <div id="gmap-container" class="gmap-card">
+          <iframe id="gmap-iframe" class="gmap-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <div class="gmap-bar">
+            <span id="gmap-coords-label">📍 Patna, Bihar (25.5941, 85.1376)</span>
+            <a id="gmap-open-link" href="https://www.google.com/maps?q=25.5941,85.1376" target="_blank" rel="noopener" class="link-btn" style="color:#67e8f9;font-weight:700;">Open Maps ↗</a>
+          </div>
+        </div>
+
+        <div id="radar-container" class="radar-box hidden">
+          <div class="radar-ring ring-3"></div>
+          <div class="radar-ring ring-2"></div>
+          <div class="radar-ring ring-1"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-center">You</div>
+          <div id="radar-pins"></div>
+        </div>
+
+        <p class="radar-caption">Live hyperlocal radius: <strong id="radar-radius-text">500 m</strong> • <button class="link-btn" style="color:#f472b6;" onclick="app.cycleRadius()">Change Radius</button></p>
+        <div id="radar-list" class="work-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. MESSAGES SCREEN ==================== -->
+    <section id="screen-messages" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>Messages (<span id="chat-role-label">Work Giver</span>)</h2>
+        <button class="role-switch-pill" onclick="app.toggleRole()" style="font-size:0.7rem;padding:5px 9px;">⇄ Switch</button>
+      </header>
+
+      <div class="scroll-body">
+        <div id="chat-threads-bar" class="chat-threads-bar hidden"></div>
+        <div id="active-chat-header" class="detail-card hidden" style="padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong id="active-chat-title" style="font-size:0.88rem;">Task Chat</strong>
+            <div id="active-chat-sub" style="font-size:0.72rem;color:var(--muted);"></div>
+          </div>
+          <span class="match-tag" id="active-chat-price">₹0</span>
+        </div>
+        <div id="messages-list" class="messages-list"></div>
+        <div id="chat-locked-banner" class="detail-card" style="text-align:center;color:var(--muted);font-size:0.84rem;">
+          🔒 Separate task chats unlock once a work request is approved (Haan) by the Work Giver.
+        </div>
+        <div id="chat-input-row" class="quick-reply-box hidden">
+          <input type="text" id="chat-input" aria-label="Message text" class="glass-input" placeholder="Type message..." onkeypress="if(event.key==='Enter') app.sendChatMessage()" />
+          <button class="btn-gradient-pink" onclick="app.sendChatMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. PROFILE SCREEN ==================== -->
+    <section id="screen-profile" class="screen">
+      <header class="sub-header">
+        <button class="icon-btn" onclick="app.navigate('home')">←</button>
+        <h2>Profile</h2>
+        <button class="icon-btn" onclick="app.resetDemo()" title="Reset Demo Data">↻</button>
+      </header>
+
+      <div class="scroll-body">
+        <div class="profile-hero">
+          <div class="avatar-circle" id="profile-avatar">D</div>
+          <h3 id="profile-name">Dharun</h3>
+          <p class="rating-line">★ 4.8 <span class="muted">(JanRaj Member)</span></p>
+        </div>
+
+        <div class="profile-stats-card">
+          <div class="stat-col">
+            <strong id="stat-done">12</strong>
+            <span>Works Done</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <strong>98%</strong>
+            <span>Success Rate</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <strong>2h</strong>
+            <span>Avg Time</span>
+          </div>
+        </div>
+
+        <div class="profile-menu">
+          <button class="menu-row"
+            onclick="app.showToast('Total Earnings: ₹' + app.state.earnings + ' (After 10% platform fee)')">
+            <span class="menu-left">💰 My Earnings</span>
+            <span class="menu-right gold" id="profile-earnings">₹2,350 ›</span>
+          </button>
+          <button class="menu-row" onclick="app.openNotifications()">
+            <span class="menu-left">🔔 Notifications</span>
+            <span class="menu-right"><span class="pill-red" id="profile-notif-badge">0</span> ›</span>
+          </button>
+          <button class="menu-row" onclick="app.showToast('24/7 Safety & Dispute Support active for verified tasks.')">
+            <span class="menu-left">❓ Support & Help</span>
+            <span class="menu-right">›</span>
+          </button>
+          <button class="menu-row"
+            onclick="app.showToast('JanRaj — Hyperlocal criteria-matched task marketplace for India.')">
+            <span class="menu-left">ℹ️ About JanRaj</span>
+            <span class="menu-right">›</span>
+          </button>
+          <button class="menu-row danger" onclick="app.logout()">
+            <span class="menu-left">🚪 Log Out</span>
+            <span class="menu-right">›</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <button class="nav-item active" data-screen="home" onclick="app.navigate('home')">
+        <span class="nav-ico">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-screen="my-works" onclick="app.navigate('my-works')">
+        <span class="nav-ico">📋</span>
+        <span>My Works</span>
+      </button>
+      <button class="nav-center-fab" onclick="app.navigate('radar')" title="Nearby Radar">
+        <span>📍</span>
+      </button>
+      <button class="nav-item" data-screen="messages" onclick="app.navigate('messages')">
+        <span class="nav-ico">💬</span>
+        <span class="nav-msg-dot" id="nav-msg-dot">1</span>
+        <span>Messages</span>
+      </button>
+      <button class="nav-item" data-screen="profile" onclick="app.navigate('profile')">
+        <span class="nav-ico">👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Notifications Modal -->
+    <div id="notif-modal" class="notif-modal hidden">
+      <div class="notif-sheet">
+        <div class="notif-sheet-head">
+          <h3>🔔 Notifications</h3>
+          <button class="icon-btn" onclick="app.closeNotifications()">✕</button>
+        </div>
+        <div id="notif-list" class="work-list"></div>
+      </div>
+    </div>
+
+    <!-- Privacy Policy / Terms Modal -->
+    <div id="legal-modal" class="notif-modal hidden">
+      <div class="notif-sheet">
+        <div class="notif-sheet-head">
+          <h3 id="legal-modal-title">Privacy Policy</h3>
+          <button class="icon-btn" onclick="app.closeLegalModal()">✕</button>
+        </div>
+        <div id="legal-modal-body" class="detail-card" style="font-size:0.82rem;line-height:1.55;color:var(--muted);"></div>
+      </div>
+    </div>
+
+    <!-- Notification Drawer / Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
